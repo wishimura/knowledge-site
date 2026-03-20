@@ -4,11 +4,9 @@ import { getArticlesByCategory } from "@/data/articles";
 import ArticleCard from "@/components/ArticleCard";
 import type { Metadata } from "next";
 
-type Props = { params: Promise<{ slug: string }> };
+export const dynamic = "force-dynamic";
 
-export function generateStaticParams() {
-  return categories.map((c) => ({ slug: c.slug }));
-}
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -25,7 +23,7 @@ export default async function CategoryPage({ params }: Props) {
   const category = getCategoryBySlug(slug);
   if (!category) notFound();
 
-  const categoryArticles = getArticlesByCategory(slug);
+  const categoryArticles = await getArticlesByCategory(slug);
 
   return (
     <div className="max-w-4xl mx-auto">

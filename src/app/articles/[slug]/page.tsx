@@ -1,22 +1,21 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { articles, getArticleBySlug } from "@/data/articles";
+import { getArticleBySlug, getAllArticles } from "@/data/articles";
 import { getCategoryBySlug } from "@/data/categories";
 import ShareScopeLabel from "@/components/ShareScopeLabel";
 import TagList from "@/components/TagList";
 import ShareButton from "@/components/ShareButton";
 import CopyButton from "@/components/CopyButton";
+import AIEditPanel from "@/components/AIEditPanel";
 import type { Metadata } from "next";
+
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return articles.map((a) => ({ slug: a.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await getArticleBySlug(slug);
   if (!article) return {};
   return {
     title: article.title,
@@ -26,13 +25,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await getArticleBySlug(slug);
   if (!article) notFound();
 
   const category = getCategoryBySlug(article.category);
-  const relatedArticles = article.relatedSlugs
-    .map((s) => getArticleBySlug(s))
-    .filter(Boolean);
+  const relatedArticles = (
+    await Promise.all(article.relatedSlugs.map((s) => getArticleBySlug(s)))
+  ).filter(Boolean);
 
   return (
     <article className="max-w-3xl mx-auto">
@@ -163,6 +162,11 @@ export default async function ArticlePage({ params }: Props) {
           </div>
         </section>
       )}
+
+      {/* AI Edit Panel */}
+      <section className="mb-8">
+        <AIEditPanel slug={article.slug} />
+      </section>
     </article>
   );
 }

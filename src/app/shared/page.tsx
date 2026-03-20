@@ -2,13 +2,15 @@ import { getExternalArticles } from "@/data/articles";
 import ArticleCard from "@/components/ArticleCard";
 import type { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "社外共有可の記事",
   description: "クライアントに共有可能な記事の一覧です。",
 };
 
-export default function SharedPage() {
-  const externalArticles = getExternalArticles();
+export default async function SharedPage() {
+  const externalArticles = await getExternalArticles();
 
   return (
     <div className="max-w-4xl mx-auto">

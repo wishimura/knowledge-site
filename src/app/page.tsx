@@ -3,8 +3,10 @@ import { categories } from "@/data/categories";
 import { getPopularArticles } from "@/data/articles";
 import ArticleCard from "@/components/ArticleCard";
 
-export default function Home() {
-  const popular = getPopularArticles();
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const popular = await getPopularArticles();
 
   return (
     <div className="max-w-4xl mx-auto">
